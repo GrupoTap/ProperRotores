@@ -1,4 +1,8 @@
 <!--
+proper_ficha_rotores_vNOVO488.html — 08/12/2026 — LISTA DE CLIENTES NA FICHA AVULSA (ProperCare-backlog#488).
+  · A lista de clientes da ficha avulsa vinha vazia: getClientsForField era pedido por POST e só existe no doGet do GAS ("Ação
+    desconhecida", engolida). Agora vai por GET (apiGet, mesma chave), como o formulário de empréstimo. Sucesso exige um ARRAY
+    em clients; qualquer outra resposta é falha e a tela avisa "Sem a lista de clientes agora — digite o nome" com Tentar de novo.
 proper_ficha_rotores_v24.html — 31/10/2026 — CÓDIGO DA FICHA QUE CABE (rodada 2026-10-31_FERNANDO_rotores_v24_codigo_da_ficha).
   · O código da ficha (coleta_id) era 'ROT-' + ID da máquina + '-' + hora. O ID da máquina embute cliente+marca+modelo+série e passa
     de 62 caracteres em 8 máquinas do cadastro (ex.: PGP-2026-0080, Authentic Moveis Chicago Pneumatic CPB25 = 66) ⇒ código com 84 e o
@@ -170,6 +174,10 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .rf-in.rf23-pos-antiga{border-color:var(--amb);background:#fff8e1}
 .rf23-pos-aviso{font-size:11px;color:#8a5300;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:6px 8px;margin:6px 0;display:none}
 .rf23-pos-aviso.show{display:block}
+.rf-cli-aviso{font-size:12px;color:#8a5300;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:6px 8px;margin-top:6px;display:none;align-items:center;gap:8px;flex-wrap:wrap}   /* ROT VNOVO488 */
+.rf-cli-aviso.show{display:flex}
+.rf-cli-aviso span{flex:1 1 140px;min-width:0}
+.rf-cli-aviso .btn{min-height:36px;padding:7px 12px;font-size:12px}
 .fg label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px}
 .fg input{width:100%;border:1.5px solid var(--border);border-radius:7px;padding:11px 12px;font-size:17px;background:var(--light)}
 .fg input:focus{outline:2px solid var(--red);background:#fff}
@@ -235,7 +243,8 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
     <div class="meta-grid">
       <div class="meta-field"><label for="av-cli">Cliente (buscar)</label>
         <input type="text" id="av-cli" list="dl-clientes" placeholder="Comece a digitar o cliente" readonly onfocus="this.removeAttribute('readonly')" autocomplete="off" name="av_cli_nofill" data-lpignore="true" data-1p-ignore="true" oninput="rfAvCliente(this.value)">
-        <datalist id="dl-clientes"></datalist></div>
+        <datalist id="dl-clientes"></datalist>
+        <div class="rf-cli-aviso" id="av-cli-aviso" role="status"><span>Sem a lista de clientes agora — digite o nome.</span><button type="button" class="btn btn-sec" id="av-cli-tentar" onclick="rfTentarClientes()">Tentar de novo</button></div></div>
       <div class="meta-field"><label for="av-maq">Máquina / TAG</label><select id="av-maq" onchange="rfAvMaquina(this.value)"><option value="">— escolha o cliente —</option></select></div>
     </div>
   </div>
@@ -1155,6 +1164,24 @@ function apiPost(action, payload, ms){
   });
 }
 
+// ROT VNOVO488 (#488): LEITURA por GET — para a action que só existe no doGet do GAS (getClientsForField).
+// Por POST ela volta "Ação desconhecida". Mesma chave (key) do apiPost; resposta que não é JSON vira erro.
+function apiGet(action, params, ms){
+  return new Promise(function(resolve, reject){
+    if(!GAS_URL){ reject(new Error('GAS_URL não configurado')); return; }
+    var qs='?action='+encodeURIComponent(action)+'&key='+encodeURIComponent(GS_KEY);
+    Object.keys(params||{}).forEach(function(k){ qs+='&'+encodeURIComponent(k)+'='+encodeURIComponent(String(params[k]==null?'':params[k])); });
+    var opcoes={ method:'GET', cache:'no-store' };
+    try{ opcoes.signal=AbortSignal.timeout(ms||45000); }catch(e){}
+    fetch(GAS_URL+qs, opcoes).then(function(r){ return r.text(); }).then(function(t){
+      var d; try{ d=JSON.parse(t); }catch(e){ reject(new Error('servidor respondeu página de erro')); return; }
+      resolve(d);
+    }).catch(function(e){
+      reject((e&&(e.name==='TimeoutError'||e.name==='AbortError'))?new Error('a conexão demorou demais'):e);
+    });
+  });
+}
+
 // ── FILA DURÁVEL (sender do ProperSafe) ───────────────────────────────────
 // rede/5xx/manutenção/4a não graduada = tenta de novo com backoff; o resto (status:'error' de validação) = recusa
 function classificarResposta(r, d){
@@ -1501,8 +1528,25 @@ function montarSelectOS(lista, sel){
 // avulsa: máquina por busca no servidor
 var _avT=null;
 async function carregarClientesAvulsa(){
-  try{ var r=await apiPost('getClientsForField',{}); S.clientes=(r&&r.clients)||[]; }catch(e){ S.clientes=[]; }
-  $('dl-clientes').innerHTML=(S.clientes||[]).map(function(c){ return '<option value="'+esc(c)+'">'; }).join('');
+  // ROT VNOVO488 (#488): por GET (a action só existe no doGet do GAS; por POST voltava "Ação desconhecida" e a lista ficava vazia
+  // sem aviso). Sucesso = um ARRAY em clients; o resto é falha, com aviso e "Tentar de novo".
+  var erro='', lista=[];
+  try{
+    var r=await apiGet('getClientsForField',{});
+    if(!r || r.status==='error' || !Array.isArray(r.clients)) erro=(r&&(r.error||r.message))||'resposta sem a lista de clientes';
+    else { lista=r.clients.map(function(c){ return String(c==null?'':c).trim(); }).filter(Boolean); if(!lista.length) erro='o servidor não devolveu nenhum cliente'; }
+  }catch(e){ erro=(e&&e.message)||'sem conexão'; }
+  if(erro){ try{ console.warn('[rf] lista de clientes indisponível:', erro); }catch(_){} }
+  S.clientes=lista;
+  $('dl-clientes').innerHTML=lista.map(function(c){ return '<option value="'+esc(c)+'">'; }).join('');
+  var av=$('av-cli-aviso'); if(av) av.classList.toggle('show', !!erro);
+  return !erro;
+}
+async function rfTentarClientes(){
+  var b=$('av-cli-tentar'); if(!b || b.disabled) return;
+  b.disabled=true; b.classList.add('is-busy'); b.setAttribute('data-pcm-enviando','1');
+  try{ var ok=await carregarClientesAvulsa(); toast(ok?'Lista de clientes carregada.':'A lista de clientes ainda não veio — digite o nome.'); }
+  finally{ b.disabled=false; b.classList.remove('is-busy'); b.removeAttribute('data-pcm-enviando'); }
 }
 function rfAvCliente(v){
   clearTimeout(_avT); v=String(v||'').trim(); if(!v) return;
