@@ -1,5 +1,5 @@
 <!--
-proper_ficha_rotores_vNOVO488.html — 08/12/2026 — LISTA DE CLIENTES NA FICHA AVULSA (ProperCare-backlog#488).
+proper_ficha_rotores_v25.html — 08/12/2026 — LISTA DE CLIENTES NA FICHA AVULSA (ProperCare-backlog#488).
   · A lista de clientes da ficha avulsa vinha vazia: getClientsForField era pedido por POST e só existe no doGet do GAS ("Ação
     desconhecida", engolida). Agora vai por GET (apiGet, mesma chave), como o formulário de empréstimo. Sucesso exige um ARRAY
     em clients; qualquer outra resposta é falha e a tela avisa "Sem a lista de clientes agora — digite o nome" com Tentar de novo.
@@ -60,7 +60,7 @@ Carimbo para o gerar_versoes.py: proper_ficha_rotores_v24 · Proper - Ficha de R
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Proper - Ficha de Rotores · v24</title>
+<title>Proper - Ficha de Rotores · v25</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#C0392B;--dark:#1a1a1a;--gray:#4a4a4a;--light:#f5f5f5;--border:#bdbdbd;--ok:#2e7d32;--amb:#e08a00}
@@ -174,7 +174,7 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .rf-in.rf23-pos-antiga{border-color:var(--amb);background:#fff8e1}
 .rf23-pos-aviso{font-size:11px;color:#8a5300;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:6px 8px;margin:6px 0;display:none}
 .rf23-pos-aviso.show{display:block}
-.rf-cli-aviso{font-size:12px;color:#8a5300;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:6px 8px;margin-top:6px;display:none;align-items:center;gap:8px;flex-wrap:wrap}   /* ROT VNOVO488 */
+.rf-cli-aviso{font-size:12px;color:#8a5300;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:6px 8px;margin-top:6px;display:none;align-items:center;gap:8px;flex-wrap:wrap}   /* ROT V25 */
 .rf-cli-aviso.show{display:flex}
 .rf-cli-aviso span{flex:1 1 140px;min-width:0}
 .rf-cli-aviso .btn{min-height:36px;padding:7px 12px;font-size:12px}
@@ -1164,7 +1164,7 @@ function apiPost(action, payload, ms){
   });
 }
 
-// ROT VNOVO488 (#488): LEITURA por GET — para a action que só existe no doGet do GAS (getClientsForField).
+// ROT V25 (#488): LEITURA por GET — para a action que só existe no doGet do GAS (getClientsForField).
 // Por POST ela volta "Ação desconhecida". Mesma chave (key) do apiPost; resposta que não é JSON vira erro.
 function apiGet(action, params, ms){
   return new Promise(function(resolve, reject){
@@ -1528,7 +1528,7 @@ function montarSelectOS(lista, sel){
 // avulsa: máquina por busca no servidor
 var _avT=null;
 async function carregarClientesAvulsa(){
-  // ROT VNOVO488 (#488): por GET (a action só existe no doGet do GAS; por POST voltava "Ação desconhecida" e a lista ficava vazia
+  // ROT V25 (#488): por GET (a action só existe no doGet do GAS; por POST voltava "Ação desconhecida" e a lista ficava vazia
   // sem aviso). Sucesso = um ARRAY em clients; o resto é falha, com aviso e "Tentar de novo".
   var erro='', lista=[];
   try{
