@@ -5,7 +5,7 @@ proper_ficha_rotores_v25.html — 08/12/2026 — LISTA DE CLIENTES NA FICHA AVUL
     em clients; qualquer outra resposta é falha e a tela avisa "Sem a lista de clientes agora — digite o nome" com Tentar de novo.
 proper_ficha_rotores_v24.html — 31/10/2026 — CÓDIGO DA FICHA QUE CABE (rodada 2026-10-31_FERNANDO_rotores_v24_codigo_da_ficha).
   · O código da ficha (coleta_id) era 'ROT-' + ID da máquina + '-' + hora. O ID da máquina embute cliente+marca+modelo+série e passa
-    de 62 caracteres em 8 máquinas do cadastro (ex.: PGP-2026-0080, Authentic Moveis Chicago Pneumatic CPB25 = 66) ⇒ código com 84 e o
+    de 62 caracteres em 8 máquinas do cadastro (ex.: PGP-2026-NNNN, Cliente X Chicago Pneumatic CPB25 = 66) ⇒ código com 84 e o
     servidor (GAS v179 e SQL _rf_id_ok: só letras, números e _ . : -, até 80) recusava TODO envio: "coleta_id inválido".
   · rf24ColetaId: máquina com ID curto e limpo ⇒ o MESMO código de antes; ID longo ou com caractere fora da lista ⇒ começo do ID +
     '-' + resumo de 8 hex (FNV-1a do ID inteiro) — sempre ≤ 80. Nada no servidor lê a máquina de dentro do código (vai em machine_id).
@@ -16,7 +16,7 @@ proper_ficha_rotores_v24.html — 31/10/2026 — CÓDIGO DA FICHA QUE CABE (roda
 proper_ficha_rotores_v23.html — 27/10/2026 — FILA, N/A, NUMERAÇÃO EM SEQUÊNCIA E ARRASTO (rodada 2026-10-27_FERNANDO_rotores_v23_fila_na_numeracao).
   · FILA: o envio da ficha (job rotorColeta/rotorRascunho) passa a levar a action DENTRO do corpo. O PCF e o sw.js do PCF drenam esta
     fila (mesmo banco properSafe) e mandavam o corpo sem action ⇒ GAS "Ação desconhecida: undefined" ⇒ a tarefa nunca fechava
-    (PGP-2026-0080, 27/10). Ao abrir a ficha, os jobs antigos sem action DESTA ficha são curados e voltam à fila;
+    (PGP-2026-NNNN, 27/10). Ao abrir a ficha, os jobs antigos sem action DESTA ficha são curados e voltam à fila;
     os de outras fichas só geram aviso (auditoria A2).
   · N/A por medida: no ponto, "N/A" no Ø e/ou no Comp. (o rotor não tem aquela medida) e "Ponto todo N/A". Conta como preenchido para
     concluir; o banco aceita (SQL ROTORES_NA_NUMERACAO_2026-10-27, roda ANTES); PDFs mostram "N/A". N/A nunca convive com valor.
