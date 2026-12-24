@@ -60,7 +60,7 @@ Carimbo para o gerar_versoes.py: proper_ficha_rotores_v24 · Proper - Ficha de R
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Proper - Ficha de Rotores · v26</title>
+<title>Proper - Ficha de Rotores · v27</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#C0392B;--dark:#1a1a1a;--gray:#4a4a4a;--light:#f5f5f5;--border:#bdbdbd;--ok:#2e7d32;--amb:#e08a00}
@@ -1757,11 +1757,12 @@ function ligarTravas(){
 }
 
 // ── PDFs (jsPDF, texto vetorial) ──────────────────────────────────────────
-function carregarScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error('falha ao carregar '+src)); }; document.head.appendChild(s); }); }
+/* sri (ProperCare-backlog#362): com hash, o navegador so roda a copia do CDN se for byte a byte a conferida */
+function carregarScript(src, sri){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; if(sri){ s.integrity=sri; s.crossOrigin='anonymous'; } s.onload=res; s.onerror=function(){ rej(new Error('falha ao carregar '+src)); }; document.head.appendChild(s); }); }
 async function carregarJsPDF(){
   if(window.jspdf && window.jspdf.jsPDF) return;
   try{ await carregarScript('./jspdf.umd.min.js'); }catch(e){}
-  if(!(window.jspdf && window.jspdf.jsPDF)){ await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); }
+  if(!(window.jspdf && window.jspdf.jsPDF)){ await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=='); }
   if(!(window.jspdf && window.jspdf.jsPDF)) throw new Error('bibliotecas de PDF ausentes');
 }
 function pdfLimpo(x){ if(Array.isArray(x)) return x.map(pdfLimpo); return String(x==null?'':x).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,' ').replace(/[^\u0000-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/g,'?'); }
